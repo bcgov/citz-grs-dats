@@ -54,7 +54,7 @@ describe("FileListModel and Schemas", () => {
 				birthtime: "2023-01-01T00:00:00Z",
 				lastModified: "2023-01-02T00:00:00Z",
 				lastAccessed: "2023-01-03T00:00:00Z",
-				checksum: "abcd1234",
+				checksum: { sha256: "abcd1234" },
 			};
 
 			expect(() => fileMetadataZodSchema.parse(validFileMetadata)).not.toThrow();
@@ -65,7 +65,7 @@ describe("FileListModel and Schemas", () => {
 				filepath: "/path/to/file",
 				filename: "file.txt",
 				size: "1024",
-				checksum: 12345, // Invalid type
+				checksum: 12345, // Invalid type (should be Record)
 			};
 
 			expect(() => fileMetadataZodSchema.parse(invalidFileMetadata)).toThrow();
@@ -104,7 +104,7 @@ describe("FileListModel and Schemas", () => {
 								birthtime: "2023-01-01T00:00:00Z",
 								lastModified: "2023-01-02T00:00:00Z",
 								lastAccessed: "2023-01-03T00:00:00Z",
-								checksum: "abcd1234",
+								checksum: { sha256: "abcd1234" },
 							},
 						],
 					},
@@ -136,7 +136,7 @@ describe("FileListModel and Schemas", () => {
 								filepath: "/path/to/file",
 								filename: "file.txt",
 								size: "1024",
-								checksum: 12345, // Invalid type
+								checksum: 12345, // Invalid type (should be Record)
 							},
 						],
 					},

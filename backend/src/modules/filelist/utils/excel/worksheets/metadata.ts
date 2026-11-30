@@ -8,24 +8,37 @@ type Data = {
 };
 
 export const setupMetadata = ({ worksheet, files }: Data) => {
-  // Set column widths
-  worksheet.columns = [
-    { width: 50 },
-    { width: 30 },
-    { width: 20 },
-    { width: 50 },
-    { width: 20 },
-    { width: 20 },
-    { width: 20 },
-    { width: 20 },
+  // Determine which checksum algorithms are present in the data
+  const algorithmSet = new Set<string>();
+  for (const file of files) {
+    for (const algo of Object.keys(file.checksum)) {
+      algorithmSet.add(algo);
+    }
+  }
+  const algorithms = Array.from(algorithmSet).sort();
+
+  // Build dynamic columns
+  const checksumColumns = algorithms.map((algo) => ({
+    width: 50,
+  }));
+  const dynamicColumns = [
+    { width: 50 },  // File Path
+    { width: 30 },  // File Name
+    { width: 20 },  // Size
+    ...checksumColumns,
+    { width: 20 },  // Created On
+    { width: 20 },  // Last Modified
+    { width: 20 },  // Last Accessed
+    { width: 20 },  // Owner
   ];
+  worksheet.columns = dynamicColumns;
 
   // Add column headers
   const headers = [
     "File Path",
     "File Name",
     "Size",
-    "Checksum",
+    ...algorithms.map((algo) => `Checksum (${algo.toUpperCase()})`),
     "Created On",
     "Last Modified",
     "Last Accessed",
@@ -53,16 +66,17 @@ export const setupMetadata = ({ worksheet, files }: Data) => {
   // Enable sorting for the table headers
   worksheet.autoFilter = {
     from: "A1",
-    to: "H1",
+    to: `${String.fromCharCode(64 + headers.length)}1`,
   };
 
   // Populate rows with data
   files.forEach((row) => {
+    const checksumValues = algorithms.map((algo) => row.checksum[algo] ?? "");
     const newRow = worksheet.addRow([
       row.filepath,
       row.filename,
       row.size,
-      row.checksum,
+      ...checksumValues,
       formatDate(row.birthtime),
       formatDate(row.lastModified),
       formatDate(row.lastAccessed),

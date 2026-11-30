@@ -1,6 +1,7 @@
 import type amqp from "amqplib";
 import { FileListService } from "../services";
 import type { JsonFileList } from "../schemas";
+import { type CreateFileListBody } from "../schemas";
 import { createJsonFileList } from "./createJsonFileList";
 import type { Workbook } from "exceljs";
 import { createExcelWorkbook } from "./excel";
@@ -42,7 +43,7 @@ export const queueConsumer = async (
   );
 
   // Format file rows
-  const fileRows = Object.values(filelist.metadata.files).flat();
+  const fileRows = Object.values(filelist.metadata.files).flat() as unknown as import("../schemas").FileMetadataZodType[];
 
   const email = filelist.metadata.admin?.submittedBy?.email;
   if (!email) {
@@ -104,8 +105,8 @@ export const queueConsumer = async (
       const jsonFile: JsonFileList = createJsonFileList({
         accession: filelist.metadata?.admin?.accession,
         application: filelist.metadata?.admin?.application,
-        folders: filelist.metadata.folders,
-        files: filelist.metadata.files,
+        folders: filelist.metadata.folders as unknown as CreateFileListBody["metadata"]["folders"],
+        files: filelist.metadata.files as unknown as CreateFileListBody["metadata"]["files"],
         extendedMetadata: filelist.extendedMetadata ?? {},
       });
 
