@@ -1,7 +1,7 @@
-ARG NODE_IMAGE_TAG=22.8-bullseye-slim
+ARG NODE_IMAGE_TAG=26-bookworm-slim
 
 # STAGE 1: Build
-FROM ghcr.io/bcgov/citz-imb-node:${NODE_IMAGE_TAG} AS build
+FROM node:${NODE_IMAGE_TAG} AS build
 
 ARG BACKEND_PORT=3200
 
@@ -14,7 +14,7 @@ RUN apt-get update && \
     npm run build
 
 # Stage 2: Prod
-FROM ghcr.io/bcgov/citz-imb-node:${NODE_IMAGE_TAG} AS prod
+FROM node:${NODE_IMAGE_TAG} AS prod
 
 WORKDIR /app
 ENV NODE_ENV=production
