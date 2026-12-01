@@ -1,6 +1,6 @@
-ARG NODE_IMAGE_TAG=22.8-bullseye-slim
+ARG NODE_IMAGE_TAG=26-bookworm-slim
 
-FROM ghcr.io/bcgov/citz-imb-node:${NODE_IMAGE_TAG}
+FROM node:${NODE_IMAGE_TAG}
 
 ARG BACKEND_PORT=3200
 

@@ -84,7 +84,8 @@ export const createPSP = async ({
     }
 
     zip.append(bagitFiles.bagit, { name: "bagit.txt" });
-    zip.append(bagitFiles.manifest, { name: "manifest-sha256.txt" });
+    zip.append(bagitFiles.sha256Manifest, { name: "manifest-sha256.txt" });
+    zip.append(bagitFiles.md5Manifest, { name: "manifest-md5.txt" });
     zip.finalize();
 
     return zipOutput;

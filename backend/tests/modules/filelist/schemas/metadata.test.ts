@@ -41,7 +41,7 @@ describe("Folder and File Metadata Schemas", () => {
 					filepath: "/path/to/file",
 					filename: "file.txt",
 					size: "1024",
-					checksum: 12345, // Invalid type
+					checksum: 12345, // Invalid type (should be Map)
 				},
 			};
 
@@ -53,7 +53,6 @@ describe("Folder and File Metadata Schemas", () => {
 				// biome-ignore lint/suspicious/noExplicitAny: <explanation>
 			} catch (err: any) {
 				expect(err.errors).toHaveProperty("file.checksum");
-				expect(err.errors["file.checksum"].message).toMatch(/Cast to String/);
 			}
 		});
 
@@ -91,7 +90,7 @@ describe("Folder and File Metadata Schemas", () => {
 					filepath: "/path/to/file",
 					filename: "file.txt",
 					size: "1024",
-					checksum: "abcd1234",
+					checksum: new Map([["sha256", "abcd1234"]]),
 					birthtime: "2023-01-01T00:00:00Z",
 					lastModified: "2023-01-02T00:00:00Z",
 					lastAccessed: "2023-01-03T00:00:00Z",
@@ -143,7 +142,7 @@ describe("Folder and File Metadata Schemas", () => {
 					filepath: "/path/to/file",
 					filename: "file.txt",
 					size: "1024",
-					checksum: "abcd1234",
+					checksum: new Map([["sha256", "abcd1234"]]),
 					birthtime: "2023-01-01T00:00:00Z",
 					lastModified: "2023-01-02T00:00:00Z",
 					lastAccessed: "2023-01-03T00:00:00Z",

@@ -9,7 +9,7 @@ type Props = {
 export const createBagitFiles = ({
   files,
   folders,
-}: Props): { bagit: Buffer; manifest: Buffer } => {
+}: Props): { bagit: Buffer; sha256Manifest: Buffer; md5Manifest: Buffer } => {
   // Create the content for bagit.txt
   const bagitContent =
     "BagIt-Version: 1.0\nTag-File-Character-Encoding: UTF-8\n";
@@ -20,8 +20,9 @@ export const createBagitFiles = ({
     return { fullPath: folder.replaceAll("\\", "/"), folderName };
   });
 
-  // Create the content for the manifest file
-  let manifestContent = "";
+  // Create the content for both manifest files
+  let sha256ManifestContent = "";
+  let md5ManifestContent = "";
   Object.entries(files).forEach(([folder, fileArray]) => {
     if (folders.includes(folder)) {
       fileArray.forEach((file: FileMetadataZodType) => {
@@ -33,14 +34,18 @@ export const createBagitFiles = ({
           relativeFolder?.fullPath!,
           relativeFolder?.folderName!
         );
-        manifestContent += `${file.checksum} data/${filePath}\n`;
+        const sha256 = file.checksum["sha256"];
+        const md5 = file.checksum["md5"];
+        if (sha256) sha256ManifestContent += `${sha256} data/${filePath}\n`;
+        if (md5) md5ManifestContent += `${md5} data/${filePath}\n`;
       });
     }
   });
 
-  // Return both buffers
+  // Return all three buffers
   return {
     bagit: Buffer.from(bagitContent, "utf-8"),
-    manifest: Buffer.from(manifestContent, "utf-8"),
+    sha256Manifest: Buffer.from(sha256ManifestContent, "utf-8"),
+    md5Manifest: Buffer.from(md5ManifestContent, "utf-8"),
   };
 };
