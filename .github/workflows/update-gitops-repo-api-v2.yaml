@@ -56,13 +56,13 @@ jobs:
         FILE_PATH="grs-dats/values-dev.yaml"
         NEW_TAG="${{ steps.get-pr-number.outputs.result }}"
 
-        yq e ".api_v2.image.tag = \"$NEW_TAG\"" -i "$FILE_PATH"
+        yq e ".deployments.api_v2.image.tag = \"$NEW_TAG\"" -i "$FILE_PATH"
 
         git config user.email "brandon.bouchard@gov.bc.ca"
         git config user.name "Bottle7"
 
         git add "$FILE_PATH"
-        git commit -m "Update API image tag to $NEW_TAG"
+        git commit -m "Updates API image tag to $NEW_TAG"
         git push
 
 
