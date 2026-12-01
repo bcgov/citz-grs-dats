@@ -43,6 +43,8 @@ jobs:
   prepare_release:
     runs-on: ubuntu-latest
     needs: check_typescript_errors
+    permissions:
+      contents: write
     outputs:
       VERSION: ${{ steps.package_version.outputs.VERSION }}
       BRANCH_NAME: ${{ steps.branch_info.outputs.BRANCH_NAME }}
@@ -139,6 +141,9 @@ jobs:
   create_pull_request:
     runs-on: ubuntu-latest
     needs: [prepare_release, build_app]
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5

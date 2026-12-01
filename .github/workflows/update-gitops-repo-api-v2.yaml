@@ -10,6 +10,9 @@ on:
 jobs:
   update-gitops-image-tag:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
     - name: Get PR Number
       id: get-pr-number
