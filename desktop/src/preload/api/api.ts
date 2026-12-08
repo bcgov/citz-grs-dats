@@ -39,6 +39,15 @@ export const api = {
   onOpenConfigureProcessing: (callback: () => void) => {
     ipcRenderer.on("open-configure-processing", callback);
   },
+  onOpenForceState: (callback: () => void) => {
+    ipcRenderer.on("open-force-state", callback);
+  },
+  getUpdateState: (): Promise<"none" | "available" | "downloaded"> =>
+    ipcRenderer.invoke("get-update-state"),
+  onUpdateState: (callback: (state: "none" | "available" | "downloaded") => void) => {
+    ipcRenderer.on("update-state", (_event, state) => callback(state));
+  },
+  installUpdate: () => ipcRenderer.invoke("install-update"),
   onAppCloseRequested: (callback: () => void) => {
     ipcRenderer.on("app-close-requested", callback);
   },

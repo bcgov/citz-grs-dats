@@ -178,5 +178,11 @@ interface Window {
     readFileFromPath: (filePath: string) => Promise<{ data: Uint8Array; filename: string }>;
     getMetadataCacheEntries: () => Promise<MetadataCacheEntry[]>;
     onOpenConfigureProcessing: (callback: () => void) => void;
+    onOpenForceState: (callback: () => void) => void;
+    getUpdateState: () => Promise<"none" | "available" | "downloaded">;
+    onUpdateState: (
+      callback: (state: "none" | "available" | "downloaded") => void
+    ) => void;
+    installUpdate: () => Promise<void>;
   };
 }
