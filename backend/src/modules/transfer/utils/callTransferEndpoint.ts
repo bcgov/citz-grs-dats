@@ -6,6 +6,11 @@ import {
 } from "@bcgov/citz-imb-express-utilities";
 import { createHash } from "node:crypto";
 import { createReadStream, promises as fsPromises } from "node:fs";
+import { Agent, FormData, fetch } from "undici";
+
+// The final chunk's response is sent only after the transfer is validated and
+// uploaded, which can exceed undici's default 5 minute headers timeout.
+const longRequestAgent = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
 
 const CHUNK_SIZE = 50 * 1024 * 1024; // 50MB
 
@@ -69,6 +74,7 @@ export const callTransferEndpoint = async ({
         method: "POST",
         headers: createInternalAuthHeaders(user),
         body: formData,
+        dispatcher: longRequestAgent,
       });
 
       if (!response) {
@@ -78,7 +84,11 @@ export const callTransferEndpoint = async ({
         );
       }
 
-      const jsonResponse = await response.json();
+      const jsonResponse = (await response.json()) as {
+        success: boolean;
+        message?: string;
+        data?: unknown;
+      };
       const { success, message, data } = jsonResponse;
 
       if (!success) {
