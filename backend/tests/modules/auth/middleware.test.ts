@@ -8,6 +8,7 @@ jest.mock("@/config", () => ({
 
 import type { NextFunction, Request, Response } from "express";
 import express from "express";
+import rateLimit from "express-rate-limit";
 import request from "supertest";
 import { protectedRoute } from "@/modules/auth/middleware";
 import {
@@ -55,6 +56,7 @@ jest.mock("@bcgov/citz-imb-express-utilities", () => {
 // Helper to create an Express app with the middleware
 const createAppWithMiddleware = (roles?: string[], options?: { requireAllRoles?: boolean }) => {
 	const app = express();
+	app.use(rateLimit({ windowMs: 60 * 1000, max: 1000 }));
 	app.use(express.json());
 	app.use(expressUtilitiesMiddleware);
 	app.use("/test", protectedRoute(roles ?? undefined, options), (req: Request, res: Response) => {
