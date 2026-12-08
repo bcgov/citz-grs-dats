@@ -196,7 +196,7 @@ export const LanTransferPage = () => {
 			setFolders((prevRows) =>
 				prevRows.map((row) =>
 					row.folder === source && row.metadataProgress !== 100
-						? { ...row, metadataProgress: progressPercentage }
+						? { ...row, metadataProgress: Math.min(progressPercentage, 99) }
 						: row,
 				),
 			);
@@ -498,7 +498,7 @@ export const LanTransferPage = () => {
 					const metaProgress =
 						cached && cached.totalFileCount && cached.processedCount !== undefined
 							? cached.processedCount >= cached.totalFileCount
-								? 100
+								? 99
 								: Math.floor((cached.processedCount / cached.totalFileCount) * 100)
 							: 0;
 
