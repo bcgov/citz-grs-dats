@@ -8,6 +8,7 @@ import {
 } from "@bcgov/citz-imb-sso-js-core";
 import type { SSOUser, SSOProtocol, SSOEnvironment } from "@bcgov/citz-imb-sso-js-core";
 import { ENV } from "src/config";
+import { verifyInternalAuthHeaders } from "./internalAuth";
 
 const { SSO_CLIENT_ID, SSO_CLIENT_SECRET, SSO_ENVIRONMENT, SSO_PROTOCOL, SSO_REALM } = ENV;
 
@@ -37,6 +38,15 @@ export const protectedRoute = (
 		// Ensure proper use of function.
 		if (roles && (!Array.isArray(roles) || !roles.every((item) => typeof item === "string")))
 			throw new Error("Error: Pass roles as an array of strings to protectedRoute.");
+
+		// Internal backend call on behalf of an already authenticated user (signed headers).
+		if (!roles) {
+			const internalUser = verifyInternalAuthHeaders(req.headers);
+			if (internalUser) {
+				req.user = internalUser;
+				return next();
+			}
+		}
 
 		// Check if Authorization header exists.
 		const header = req.headers.authorization;
