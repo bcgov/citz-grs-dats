@@ -16,14 +16,13 @@ import {
   getFilenameByRegex,
   getMetadata,
   handleTransferChunkUpload,
-  transferFailEmail,
+  sendTransferFailEmail,
   validateContentMatchesMetadata,
   validateDigitalFileList,
   validateMetadataFiles,
   validateMetadataFoldersMatchesFiles,
   validateStandardTransferStructure,
 } from "../utils";
-import { sendEmail } from "@/modules/ches/utils";
 import type { TransferMongoose } from "../entities";
 import { generateChecksum } from "@/utils/generateChecksum";
 import fs from "node:fs";
@@ -228,20 +227,15 @@ export const create = errorWrapper(async (req: Request, res: Response) => {
 
     res.status(HTTP_STATUS_CODES.CREATED).json(result);
   } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : "Unknown error";
     console.error(`Standard transfer failed (${accession}/${application}):`, err);
 
-    sendEmail({
-      bodyType: "html",
-      body: transferFailEmail(
-        "Standard Transfer Process",
-        user?.email ?? "Unknown",
-        accession,
-        application,
-        errorMessage,
-      ),
-      to: ["GIM@gov.bc.ca"],
+    sendTransferFailEmail({
+      processName: "Standard Transfer Process",
       subject: "DATS - Standard Transfer Failed",
+      userEmail: user?.email,
+      accession,
+      application,
+      error: err,
     });
 
     throw err;

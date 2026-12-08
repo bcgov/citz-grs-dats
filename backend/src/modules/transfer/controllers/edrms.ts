@@ -16,9 +16,8 @@ import {
   callTransferEndpoint,
   createStandardTransferZip,
   handleTransferChunkUpload,
-  transferFailEmail,
+  sendTransferFailEmail,
 } from "../utils";
-import { sendEmail } from "@/modules/ches/utils";
 import type { Workbook } from "exceljs";
 import { TransferService } from "../services";
 import { Readable } from "node:stream";
@@ -27,7 +26,7 @@ const { S3_BUCKET } = ENV;
 
 // Create edrms transfer.
 export const edrms = errorWrapper(async (req: Request, res: Response) => {
-  const { getStandardResponse, getZodValidatedBody, user, token, files } = req;
+  const { getStandardResponse, getZodValidatedBody, user, files } = req;
   const body = getZodValidatedBody(edrmsTransferBodySchema); // Validate request body
 
   const metadata = body.metadata;
@@ -108,6 +107,7 @@ export const edrms = errorWrapper(async (req: Request, res: Response) => {
 
   // Fire-and-forget: process asynchronously after the response is sent
   setImmediate(async () => {
+  let standardStepFailed = false;
   try {
 
   // Save data for transfer
@@ -206,30 +206,30 @@ export const edrms = errorWrapper(async (req: Request, res: Response) => {
   });
 
   // Make request to standard transfer
+  // Standard transfer sends its own failure email
   await callTransferEndpoint({
-    token,
+    user,
     tempFilePath: standardTransferZipPath,
     accession,
     application,
+  }).catch((error) => {
+    standardStepFailed = true;
+    throw error;
   });
 
   console.log(`EDRMS transfer completed: ${accession} / ${application}`);
   } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : "Unknown error";
     console.error(`EDRMS background transfer failed (${accession}/${application}):`, err);
 
-    sendEmail({
-      bodyType: "html",
-      body: transferFailEmail(
-        "EDRMS Transfer Process",
-        user?.email ?? "Unknown",
+    if (!standardStepFailed)
+      sendTransferFailEmail({
+        processName: "EDRMS Transfer Process",
+        subject: "DATS - EDRMS Transfer Failed",
+        userEmail: user?.email,
         accession,
         application,
-        errorMessage,
-      ),
-      to: ["GIM@gov.bc.ca"],
-      subject: "DATS - EDRMS Transfer Failed",
-    });
+        error: err,
+      });
   }
   }); // end setImmediate
 });

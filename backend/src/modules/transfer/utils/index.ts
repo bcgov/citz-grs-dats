@@ -5,6 +5,7 @@ export * from "./sortPSPContent";
 export * from "./createBagitFiles";
 export * from "./validateDigitalFileList";
 export * from "./email";
+export * from "./sendTransferFailEmail";
 export * from "./getFileFromZipStream";
 export * from "./getMetadata";
 export * from "./createPSP";

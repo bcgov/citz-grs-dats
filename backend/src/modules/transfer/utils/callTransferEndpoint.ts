@@ -1,4 +1,5 @@
 import { ENV } from "@/config";
+import { createInternalAuthHeaders } from "@/modules/auth/internalAuth";
 import {
   HTTP_STATUS_CODES,
   HttpError,
@@ -11,7 +12,7 @@ const CHUNK_SIZE = 50 * 1024 * 1024; // 50MB
 const { INTERNAL_BACKEND_URL } = ENV;
 
 type Props = {
-  token: string | undefined;
+  user: unknown;
   tempFilePath: string;
   accession: string;
   application: string;
@@ -39,16 +40,12 @@ const readChunk = (filePath: string, start: number, end: number): Promise<Buffer
   });
 
 export const callTransferEndpoint = async ({
-  token,
+  user,
   tempFilePath,
   accession,
   application,
 }: Props) => {
   const endpoint = `${INTERNAL_BACKEND_URL}/transfer`;
-
-  const headers = {
-    Authorization: `Bearer ${token}`,
-  };
 
   const { size: totalBytes } = await fsPromises.stat(tempFilePath);
   const contentChecksum = await hashFile(tempFilePath);
@@ -70,7 +67,7 @@ export const callTransferEndpoint = async ({
 
       const response = await fetch(endpoint, {
         method: "POST",
-        headers,
+        headers: createInternalAuthHeaders(user),
         body: formData,
       });
 
