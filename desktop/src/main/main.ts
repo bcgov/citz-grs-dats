@@ -637,6 +637,12 @@ const menuTemplate = [
         },
       },
       {
+        label: "Force State...",
+        click: () => {
+          mainWindow.webContents.send("open-force-state");
+        },
+      },
+      {
         label: "Configure Processing",
         click: () => {
           mainWindow.webContents.send("open-configure-processing");
@@ -836,31 +842,32 @@ app.whenReady().then(async () => {
   autoUpdater.checkForUpdatesAndNotify();
 
   // Auto Update Event Listeners
-  autoUpdater.on("update-available", () => {
-    dialog.showMessageBox({
-      type: "info",
-      title: "Update Available",
-      message:
-        "A new version is available. It will be downloaded in the background.",
-    });
+  // Updates are mandatory: the renderer shows a blocking overlay until installed.
+  autoUpdater.on("update-available", () => setUpdateState("available"));
+
+  autoUpdater.on("error", (err) => {
+    console.error("Auto update error:", err);
+    setUpdateState("none");
   });
 
-  autoUpdater.on("update-downloaded", () => {
-    dialog
-      .showMessageBox({
-        type: "question",
-        title: "Update Ready",
-        message:
-          "An update has been downloaded. Please update before continuing.",
-        buttons: ["Restart and Install"],
-      })
-      .then((result) => {
-        if (result.response === 0) {
-          autoUpdater.quitAndInstall();
-        }
-      });
+  autoUpdater.on("update-downloaded", () => setUpdateState("downloaded"));
+
+  ipcMain.handle("install-update", () => {
+    if (updateState === "downloaded") autoUpdater.quitAndInstall();
   });
 });
+
+type UpdateState = "none" | "available" | "downloaded";
+let updateState: UpdateState = "none";
+
+const setUpdateState = (state: UpdateState) => {
+  updateState = state;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("update-state", state);
+  }
+};
+
+ipcMain.handle("get-update-state", () => updateState);
 
 ipcMain.handle("force-quit-app", () => {
   app.quit();

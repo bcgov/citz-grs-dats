@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { VPNPopup } from '../components';
 
-export const VPNMonitor = ({ children }) => {
+export const VPNMonitor = ({
+	children,
+	forceShow = false,
+}: { children: React.ReactNode; forceShow?: boolean }) => {
 	const [api] = useState(window.api); // Preload scripts
 	const [showVPNPopup, setShowVPNPopup] = useState(true);
 
@@ -21,7 +24,7 @@ export const VPNMonitor = ({ children }) => {
 	return (
 		<>
 			{children}
-			<VPNPopup open={showVPNPopup} />
+			<VPNPopup open={forceShow || showVPNPopup} />
 		</>
 	);
 };
